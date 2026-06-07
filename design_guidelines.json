@@ -1,0 +1,76 @@
+{
+  "theme": "light",
+  "archetype": "1 - Organic & Earthy",
+  "mood": "Warm, helpful, trustworthy, accessible, desi but digital",
+  "colors": {
+    "primary": "#F5A623",
+    "primary_foreground": "#422800",
+    "secondary": "#8B5E3C",
+    "secondary_foreground": "#FFFFFF",
+    "success": "#4CAF50",
+    "success_foreground": "#FFFFFF",
+    "danger": "#E53935",
+    "danger_foreground": "#FFFFFF",
+    "background": "#FFF8E7",
+    "surface": "#FFFFFF",
+    "text_primary": "#2D1A11",
+    "text_secondary": "#5C4A42",
+    "border": "#E8D9C5",
+    "accent": "#87CEEB",
+    "transaction_in": "#4CAF50",
+    "transaction_out": "#E53935"
+  },
+  "typography": {
+    "font_family_heading": "Manrope, sans-serif",
+    "font_family_body": "IBM Plex Sans, sans-serif",
+    "font_sizes": {
+      "h1": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h2": "text-xl sm:text-2xl font-bold tracking-tight",
+      "h3": "text-lg sm:text-xl font-semibold",
+      "body": "text-lg",
+      "small": "text-base font-medium",
+      "button": "text-lg font-bold"
+    },
+    "guidelines": "Typography must be oversized and highly legible for 60-year-old users on low-end screens. No small text below 16px (text-base). High contrast is mandatory."
+  },
+  "layout_and_spacing": {
+    "spacing_scale": "Generous touch spacing. Padding utilities like p-4, p-6. Margins between items gap-4, gap-6.",
+    "grid_system": "Mobile-first approach. Use grid-cols-2 for dashboard tiles (bento style) to keep it scannable. Limit cognitive load to 4-6 actions per screen.",
+    "container_styling": "Background should feel like warm 'mitti' or 'cloth'. Use background color #FFF8E7 globally."
+  },
+  "components": {
+    "buttons": "Massive touch targets (min-h-[56px] or h-14). Rounded corners (rounded-xl). Primary CTA uses Haldi yellow (#F5A623) with dark text. Secondary CTA uses Mitti brown (#8B5E3C).",
+    "cards": "Solid white surface (#FFFFFF), rounded-2xl, with a subtle 1px border (#E8D9C5) and gentle shadow (shadow-sm). No glassmorphism. Inside padding p-4 or p-6.",
+    "forms": "Large inputs (h-14). Big text. Labels must have simple icons next to them.",
+    "navigation": "Language toggle fixed at Top Right of EVERY screen. Bottom navigation or simple home menu with prominent icons.",
+    "icons": "lucide-react. Stroke width 2.5 or 3 for better visibility. Combine with text always. No abstract icons alone.",
+    "voice_input": "Prominent floating or inline mic button (Sky blue #87CEEB) for multi-lingual voice input."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Active/Hover states should slightly darken the background or use scale-95 for tactile press feedback.",
+    "transitions": "Keep transitions fast (100-150ms) to ensure it doesn't feel sluggish on low-end Android phones.",
+    "feedback": "Use toast notifications with warm Hindi affirmations like 'Aapka saman save ho gaya ✓'. High contrast for success/error states."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text meets WCAG AA on #FFF8E7 or #F5A623.",
+    "touch_targets": "Minimum 56x56px for all tappable elements.",
+    "language": "UI elements must support dynamic string lengths since Indian languages take up more horizontal space."
+  },
+  "media_and_assets": {
+    "image_urls": [
+      {
+        "category": "texture",
+        "url": "https://www.transparenttextures.com/patterns/cream-paper.png",
+        "description": "Apply as an overlay pattern with low opacity (5-10%) on the #FFF8E7 background to give a desi haat bazaar cloth/paper feel."
+      }
+    ]
+  },
+  "specific_screens_instructions": {
+    "dashboard": "Header with 'Gaon Bazzar' + Language Toggle. Grid of large tiles: 'Saman Ka Hisaab', 'Raseed Banana', 'Udhar Bahi Khata', 'Len-Den'. Include a 'Daily Cash Summary' card at the top.",
+    "transactions": "List view. 'Paisa aaya' amounts in text-transaction_in (Green). 'Paisa gaya' amounts in text-transaction_out (Red).",
+    "ledger": "Udhar Bahi Khata view. Show customer list, balance, and a big WhatsApp icon button to 'Remind'.",
+    "billing": "Step-by-step simple form. Add items, calculate GST, show total, and 'Share on WhatsApp' button.",
+    "data_export": "Prominent 'Download Excel' button on ledger and transaction screens."
+  },
+  "testing_attributes": "All interactive elements, buttons, and form inputs MUST include a data-testid attribute (e.g., data-testid='btn-add-product')."
+}
