@@ -1,0 +1,59 @@
+{
+  "summary": "Full frontend smoke test for GAON BAZZAR AI executed on the public Expo web preview (mobile viewport 390x844). All 10 review-request flows passed end-to-end: Hindi→English language switch, phone+OTP login with demo banner + universal OTP 123456, dashboard daily-summary + 6 quick tiles + Excel button, products CRUD with low-stock banner, full billing flow (walk-in → add item → pay-mode cash → bill created with subtotal/GST), ledger add-customer + repay + remind buttons rendered, transactions add + in/out filter chips, mandi screen with 10 crop cards, AI Assistant (Claude Sonnet 4.5) — 4 quick-prompt cards, Claude reply received within ~10s, custom message reply, mic-tap on web (mock), clear-chat returns to welcome, logout returns to login. Backend integration is healthy (real Claude reply received, product/bill/customer/txn all persisted). Main finding: the testID naming used in the implementation differs from the testIDs documented in the review request for ~15 elements — actual code works, but a downstream automation harness using spec-named testIDs would fail. No red-screen crashes, no broken nav, no missing screens. Two React Native web deprecation warnings (shadow*, pointerEvents) printed but non-blocking. No deprecated expo-av usage (assistant correctly uses expo-audio).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Bottom tab navigation – web automation",
+        "issue": "React Navigation's `tabBarTestID` is set in (tabs)/_layout.tsx (tab-home, tab-products, tab-billing, tab-ledger, tab-transactions) but is NOT propagated to the rendered <a> elements on web — they have role='tab' and an href but no data-testid. As a result, automated tests cannot tap bottom tabs by testID. Workaround used: href anchors (a[href*='/products']) and dashboard tiles. Not user-facing but spec requires these testIDs.",
+        "affected_testIDs": ["tab-home", "tab-products", "tab-billing", "tab-ledger", "tab-transactions"]
+      },
+      {
+        "flow": "testID naming mismatch with review-request spec",
+        "issue": "Many testIDs in code do not match the names in the review request. The implementation works, but tests written against the request spec would not find these elements. Mismatches found: `lang-switch-btn`→`lang-toggle` (Header.tsx:66); `excel-btn`→`excel-download-btn` (ExcelButton.tsx:65); `tile-transactions`→`tile-txn` and `tile-assistant`→`tile-ai` (index.tsx:65,67); `product-name-input/product-price-input/product-stock-input/save-product-btn`→`prod-name/prod-price/prod-stock/prod-save` (products.tsx:222,225,228,254); `edit-prod-btn/del-prod-btn`→`product-edit-{id}/product-del-{id}` (products.tsx:135,138); `add-item-btn`→`add-bill-item` (billing.tsx:277); `create-bill-btn`→`bill-create` (billing.tsx:375); `share-whatsapp-btn`→`bill-share-{id}` (billing.tsx:135); `repay-btn/remind-btn`→`cust-repay-{id}/cust-remind-{id}` (ledger.tsx:129,133); `filter-in/filter-out`→`txn-filter-in/txn-filter-out` (transactions.tsx:122).",
+        "affected_testIDs": ["lang-switch-btn", "excel-btn", "tile-transactions", "tile-assistant", "product-name-input", "product-price-input", "product-stock-input", "save-product-btn", "edit-prod-btn", "del-prod-btn", "add-item-btn", "create-bill-btn", "share-whatsapp-btn", "repay-btn", "remind-btn", "filter-in", "filter-out"]
+      }
+    ],
+    "design_issues": [],
+    "react_native_issues": [
+      {
+        "component": "Deprecated style prop `shadow*` (RN-web)",
+        "issue": "Console warning: '\"shadow*\" style props are deprecated. Use \"boxShadow\"'. Multiple files use shadowColor/shadowOpacity/shadowRadius/shadowOffset directly in StyleSheet (login.tsx:214, (tabs)/index.tsx:166, assistant.tsx:506). On RN-web these now emit a deprecation warning; migrate to boxShadow or wrap in Platform.select."
+      },
+      {
+        "component": "Deprecated `pointerEvents` prop",
+        "issue": "Console warning: 'props.pointerEvents is deprecated. Use style.pointerEvents'. Reference: assistant.tsx:145 (PulseRing uses pointerEvents=\"none\" as a prop). Move into style instead."
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_2.json"
+  ],
+  "action_items": [
+    "Decide on a testID convention and either (a) rename code testIDs to match the spec OR (b) update the spec / agent instructions to use the actual names. List of 17 mismatches is documented in integration_issues above.",
+    "Bottom tab testIDs are not exposed on web. `tabBarTestID` does not propagate through @react-navigation/bottom-tabs on web — wrap each Tabs.Screen with a custom `tabBarButton` that forwards testID, OR settle for href-based selectors in automation. Spec testIDs tab-home/tab-products/... will not work as-is for web automation.",
+    "Replace deprecated `shadow*` style props with `boxShadow` (or platform-split) in login.tsx:214, (tabs)/index.tsx:166, assistant.tsx:506 and any other styles using shadowColor/Opacity/Radius/Offset to silence RN-web warnings.",
+    "Move `pointerEvents=\"none\"` from a prop into `style.pointerEvents` on PulseRing in assistant.tsx:145.",
+    "(Cosmetic) Greeting on dashboard still uses Hindi transliteration ('Shubh Sandhya') even when language is switched to English — consider localising the greet() function in (tabs)/index.tsx:54-59."
+  ],
+  "critical_code_review_comments": [
+    "assistant.tsx is 596 lines and mixes UI, audio recording, and chat logic. Consider extracting TypingDots/Waveform/PulseRing into /src/components/ and moving voice handlers into a hook (useVoiceRecorder) for clarity and reuse.",
+    "Bill share button is only rendered when customer.phone exists (test saw 2 share buttons for 4 bills). This is correct behaviour but worth surfacing as 'no phone' empty state on the row so users understand why share is missing.",
+    "/src/components/Header.tsx uses `lang-toggle` (opens menu) + `lang-option-{l}` (each option). Spec name `lang-switch-btn` collides expectations — pick one and document.",
+    "Bottom tab on web does not forward testID — this is a known limitation when `tabBarTestID` is passed via options to React Navigation web; use a `tabBarButton` render prop to attach testID/data-testid manually."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "100% (from iteration_1)",
+    "frontend": "100% functional flows passed; 17 testID-naming spec mismatches + 2 RN deprecation warnings"
+  },
+  "seed_data_creation": "During this run, on top of iteration_1 seed: added 1 product 'Test Aata' @₹50 stock 20, created 1 walk-in bill (cash, 1 line item), added 1 customer 'Ramu' (phone 9876543210, village Rampur), added 1 manual 'in' txn ₹250 from 'Walk-in'. All persisted on the same backend DB. Login user phone 9999999999 (Tester / Demo Shop) remains usable.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Frontend functionally complete. If the next iteration claims to rename testIDs to match the spec, re-run the same Playwright flows asserting the SPEC names (lang-switch-btn, excel-btn, tile-transactions, tile-assistant, product-name-input/price/stock, save-product-btn, edit-prod-btn/del-prod-btn, add-item-btn, create-bill-btn, share-whatsapp-btn, repay-btn/remind-btn, filter-in/filter-out, tab-*). To navigate bottom tabs from automation today, use `a[href*='/products']` etc., or use dashboard tiles. AI chat takes 5-10s for first Claude reply — use 20-25s timeout. Mandi screen has header back via `header-back` testID.",
+  "rca_of_issue": "No production-blocking bug found. Two classes of finding: (1) cosmetic spec/code testID drift — the app works for users but breaks any test harness that hardcodes the review-request testIDs; (2) two RN-web deprecation warnings (shadow*, pointerEvents) that should be migrated before the next RN/Expo upgrade but do not affect rendering today."
+}
