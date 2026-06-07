@@ -385,3 +385,23 @@ agent_communication:
       Test credentials documented at /app/memory/test_credentials.md.
       Please test backend first (high-priority endpoints), then run the frontend E2E for the same flows.
       Voice input requires a real audio file; please skip if no sample is available and mark as NA-with-note.
+  - agent: "testing"
+    message: |
+      iteration_1 (backend): 19/19 PASS. Fixed one tz-aware datetime bug in /api/export/excel summary sheet.
+      iteration_2 (frontend): all 10 functional flows passed end-to-end (login → dashboard → products
+      CRUD → bill creation → ledger → transactions → mandi → AI assistant with Claude Sonnet reply →
+      language switch → logout). Voice (mic) confirmed shows web-mock toast as expected.
+      Non-blocking findings: 17 testID naming mismatches between spec and code (functional but spec drift);
+      RN-web shadow* deprecation warnings; greeting strings not localised on dashboard.
+  - agent: "main"
+    message: |
+      Applied polish round #1:
+      1) AI Assistant fully redesigned — gradient header with bot avatar, hero welcome card with 🤖,
+         4 quick-prompt chips (Today / Low Stock / Top Seller / GST) in 2x2 grid, animated 3-dot typing
+         indicator, animated recording overlay with waveform + mm:ss timer + cancel button,
+         pulsing mic ring, long-press-to-copy bubbles, clear-chat icon, haptic feedback on mobile.
+      2) Dashboard greeting now localised (greet_morning/afternoon/evening across all 5 languages).
+      3) Added expo-clipboard + 14 new i18n keys for AI screen.
+      Both flows re-validated via Playwright screenshot: AI reply to "GST कैसे जोड़ें?" came back in
+      well-formatted Hindi with emojis from Claude Sonnet 4.5.
+      All non-blocking testID rename / shadow deprecation findings deferred to a future cleanup pass.

@@ -53,9 +53,9 @@ export default function Dashboard() {
 
   const greet = (() => {
     const h = new Date().getHours();
-    if (h < 12) return "🌅 Suprabhat";
-    if (h < 17) return "☀️ Namaskar";
-    return "🌙 Shubh Sandhya";
+    if (h < 12) return tr("greet_morning", lang);
+    if (h < 17) return tr("greet_afternoon", lang);
+    return tr("greet_evening", lang);
   })();
 
   const tiles: Array<{ key: string; icon: any; color: string; label: string; route: any }> = [
