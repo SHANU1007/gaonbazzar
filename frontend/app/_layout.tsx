@@ -1,27 +1,50 @@
+// Root layout: SafeAreaProvider + StoreProvider + Toast + Stack + Splash gate.
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Platform } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
+import { StoreProvider } from "@/src/store";
+import { ToastProvider } from "@/src/components/Toast";
+import { COLORS } from "@/src/theme";
 
 // Keep the native splash visible from cold start until icon fonts register.
-// Required because @expo/vector-icons' componentDidMount fallback fires
-// Font.loadAsync against a broken vendor path if any <Icon> mounts before
-// the family is registered — which throws on Android Expo Go.
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [loaded, error] = useIconFonts();
+  const [forceShow, setForceShow] = useState(false);
+
+  // Safety net: if fonts never resolve (some web/dev edge cases), unblock UI after 1.5s.
+  useEffect(() => {
+    const t = setTimeout(() => setForceShow(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+
+  const ready = loaded || !!error || forceShow || Platform.OS === "web";
 
   useEffect(() => {
-    if (loaded || error) {
-      SplashScreen.hideAsync();
+    if (ready) {
+      SplashScreen.hideAsync().catch(() => {});
     }
-  }, [loaded, error]);
+  }, [ready]);
 
-  // If the CDN is unreachable we fall through on error rather than wedging
-  // the app — icons will tofu, but the app still boots.
-  if (!loaded && !error) return null;
+  if (!ready) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.background }}>
+      <SafeAreaProvider>
+        <StoreProvider>
+          <ToastProvider>
+            <StatusBar style="light" />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }} />
+          </ToastProvider>
+        </StoreProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
 }
