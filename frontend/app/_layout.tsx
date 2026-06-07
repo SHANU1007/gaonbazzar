@@ -1,4 +1,4 @@
-// Root layout: SafeAreaProvider + StoreProvider + Toast + Stack + Splash gate.
+// Root layout: SafeAreaProvider + StoreProvider + RoleProvider + CartProvider + Toast + Stack.
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
@@ -9,17 +9,17 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
 import { StoreProvider } from "@/src/store";
+import { RoleProvider } from "@/src/role";
+import { CartProvider } from "@/src/cart";
 import { ToastProvider } from "@/src/components/Toast";
 import { COLORS } from "@/src/theme";
 
-// Keep the native splash visible from cold start until icon fonts register.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [loaded, error] = useIconFonts();
   const [forceShow, setForceShow] = useState(false);
 
-  // Safety net: if fonts never resolve (some web/dev edge cases), unblock UI after 1.5s.
   useEffect(() => {
     const t = setTimeout(() => setForceShow(true), 1500);
     return () => clearTimeout(t);
@@ -39,10 +39,14 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: COLORS.background }}>
       <SafeAreaProvider>
         <StoreProvider>
-          <ToastProvider>
-            <StatusBar style="light" />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }} />
-          </ToastProvider>
+          <RoleProvider>
+            <CartProvider>
+              <ToastProvider>
+                <StatusBar style="light" />
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }} />
+              </ToastProvider>
+            </CartProvider>
+          </RoleProvider>
         </StoreProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -16,6 +16,7 @@ import { ExcelButton } from "@/src/components/ExcelButton";
 import { Header } from "@/src/components/Header";
 import { tr } from "@/src/i18n";
 import { useStore } from "@/src/store";
+import { useRole } from "@/src/role";
 import { COLORS, RADIUS, SPACING, TYPE } from "@/src/theme";
 
 type Summary = {
@@ -32,6 +33,7 @@ type Summary = {
 
 export default function Dashboard() {
   const { lang, user, logout } = useStore();
+  const { setRole } = useRole();
   const router = useRouter();
   const [s, setS] = useState<Summary | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -73,9 +75,17 @@ export default function Dashboard() {
         title={`${greet}, ${user?.name || ""}`}
         subtitle={user?.shop_name}
         right={
-          <TouchableOpacity onPress={logout} style={styles.iconBtn} testID="logout-btn" hitSlop={10}>
-            <Ionicons name="log-out-outline" size={20} color={COLORS.primaryFg} />
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", gap: 6 }}>
+            <TouchableOpacity
+              onPress={async () => { await setRole(null); router.replace("/role-select"); }}
+              style={styles.iconBtn} testID="switch-role-btn" hitSlop={10}
+            >
+              <Ionicons name="swap-horizontal" size={20} color={COLORS.primaryFg} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={logout} style={styles.iconBtn} testID="logout-btn" hitSlop={10}>
+              <Ionicons name="log-out-outline" size={20} color={COLORS.primaryFg} />
+            </TouchableOpacity>
+          </View>
         }
       />
       <ScrollView

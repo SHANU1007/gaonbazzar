@@ -69,7 +69,7 @@ export default function LoginScreen() {
       });
       await loginWithUser(res.token, res.user);
       toast.show(`${tr("greeting_hi", lang)}, ${res.user.name} ✓`, "success");
-      router.replace("/(tabs)");
+      router.replace("/role-select");
     } catch (e: any) {
       toast.show(e.message || "Galat OTP", "error");
     } finally {

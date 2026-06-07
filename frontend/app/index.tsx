@@ -1,14 +1,16 @@
-// Entry — gate to (tabs) or login based on auth state.
+// Entry router — directs user based on auth + role.
 import { Redirect } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { useStore } from "@/src/store";
+import { useRole } from "@/src/role";
 import { COLORS } from "@/src/theme";
 
 export default function Index() {
   const { ready, user } = useStore();
+  const { ready: roleReady, role } = useRole();
 
-  if (!ready) {
+  if (!ready || !roleReady) {
     return (
       <View style={styles.center} testID="splash-loading">
         <ActivityIndicator size="large" color={COLORS.primary} />
@@ -16,7 +18,10 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={user ? "/(tabs)" : "/login"} />;
+  if (!user) return <Redirect href="/login" />;
+  if (!role) return <Redirect href="/role-select" />;
+  if (role === "customer") return <Redirect href="/(customer)" />;
+  return <Redirect href="/(tabs)" />;
 }
 
 const styles = StyleSheet.create({
